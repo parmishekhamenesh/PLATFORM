@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PVPulse — NextWave App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: ['class', '[data-theme="dark"]'],
+  theme: { extend: {
+    fontFamily: { sans:['Inter','system-ui','sans-serif'], mono:['JetBrains Mono','monospace'] },
+    colors: {
+      brand:{50:'#EAF1FF',100:'#D6E2FF',200:'#B0C6FF',300:'#82A4FF',400:'#4C85FF',500:'#1A6FFF',600:'#0C52D4',700:'#0B42AB',800:'#0A317C',900:'#081E4D'},
+      ok:{50:'#E4F7EC',100:'#C2EDD2',300:'#5FD194',500:'#14B86A',600:'#0F8E55',700:'#0C6740'},
+      warn:{50:'#FDF1DE',100:'#FBE0B5',400:'#F19E3B',500:'#F08A1A',600:'#D17B14',700:'#985E0A'},
+      crit:{50:'#FBE8E8',100:'#F8C9C9',400:'#E54848',500:'#E11414',600:'#B30E0E',700:'#821010'},
+      info:{50:'#E3F4F9',500:'#0EA5C9',600:'#0B86A5'},
+      slate:{50:'#F7F8FB',100:'#E5EAF2',200:'#C9D1E0',300:'#A1ABBE',400:'#717C92',500:'#4F5870',600:'#353C50',700:'#232938',800:'#161A25',900:'#0A0E1A'},
+      page:'var(--color-bg-page)', surface:'var(--color-bg-surface)', sunken:'var(--color-bg-sunken)', input:'var(--color-bg-input)',
+      line:'var(--color-border-default)', 'line-subtle':'var(--color-border-subtle)', 'line-strong':'var(--color-border-strong)', focus:'var(--color-border-focus)',
+      ink:'var(--color-text-primary)', body:'var(--color-text-body)', muted2:'var(--color-text-secondary)', muted:'var(--color-text-muted)',
+      action:'var(--color-action-primary)', 'action-hover':'var(--color-action-primary-hover)', 'action-active':'var(--color-action-primary-active)', 'on-action':'var(--color-text-on-action)',
+    },
+    borderRadius:{ xs:'4px', sm:'6px', md:'8px', lg:'12px', xl:'16px', '2xl':'24px', pill:'999px' },
+    boxShadow:{ xs:'var(--shadow-xs)', sm:'var(--shadow-sm)', md:'var(--shadow-md)', lg:'var(--shadow-lg)' },
+    fontSize:{ micro:['0.5625rem',{lineHeight:'1.4'}], caption:['0.625rem',{lineHeight:'1.4'}], meta:['0.6875rem',{lineHeight:'1.45'}], xs:['0.75rem',{lineHeight:'1.5'}], sm:['0.875rem',{lineHeight:'1.5'}], base:['1rem',{lineHeight:'1.6'}], lg:['1.125rem',{lineHeight:'1.4'}], xl:['1.25rem',{lineHeight:'1.3'}], '2xl':['1.5rem',{lineHeight:'1.2'}], '3xl':['2rem',{lineHeight:'1.1'}], '4xl':['2.5rem',{lineHeight:'1.05'}] },
+    letterSpacing:{ tighter:'-0.03em', wide:'0.08em' },
+    maxWidth:{ app:'1440px' },
+  } },
+};
+</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="components.core.jsx"></script>
+<script type="text/babel" src="components.data.jsx"></script>
+<script type="text/babel" src="components.nav.jsx"></script>
+<script type="text/babel" src="components.map.jsx"></script>
+<script type="text/babel" src="components.charts.jsx"></script>
+<script type="text/babel" src="screens.a.jsx"></script>
+<script type="text/babel" src="screens.b.jsx"></script>
+<script type="text/babel" src="screens.c.jsx"></script>
+<script type="text/babel" src="screens.d.jsx"></script>
+<script type="text/babel">
+const { useState } = React;
+
+const TITLES = { dashboard:'Dashboard', portfolio:'Portfolio', api:'API Access', status:'Platform Status' };
+function Placeholder({ id }) {
+  const label = { map:'Map', reports:'Reports', customers:'Customers / Accounts', config:'Configuration' }[id] || id;
+  return (
+    <div className="p-6">
+      <Card className="grid place-items-center text-center py-20">
+        <Icon name="layers" size={40} className="text-muted mb-3"/>
+        <h2 className="text-xl font-semibold text-ink">{label}</h2>
+        <p className="text-sm text-muted2 mt-1 max-w-md">This screen uses the same component library and layout system. Dashboard, Alerts, Portfolio, API Access &amp; Platform Status are fully implemented in this build.</p>
+      </Card>
+    </div>
+  );
+}
+
+function App() {
+  const [screen, setScreen] = useState('dashboard');
+  const [site, setSite] = useState(null);
+  const [siteView, setSiteView] = useState('overview');
+  const SITE_VIEWS = new Set(['overview','charting','string','sitemap']);
+  const onSite = (s) => { setSite(s); setScreen('overview'); setSiteView('overview'); };
+  const siteNav = [
+    {id:'overview',label:'Site Overview',icon:'layout-grid'},
+    {id:'devices',label:'Devices',icon:'server'},
+    {id:'alerts',label:'Alerts',icon:'bell'},
+    {id:'charting',label:'Charting',icon:'bar-chart-3'},
+    {id:'string',label:'String Monitoring',icon:'git-commit-horizontal'},
+    {id:'sitemap',label:'Site Map',icon:'map'},
+    {id:'config',label:'Config',icon:'settings'},
+  ];
+  let body, top;
+  if (SITE_VIEWS.has(screen)) {
+    const onSiteNav = (id) => { if (SITE_VIEWS.has(id)) { setScreen(id); setSiteView(id); } };
+    top = <TopNav breadcrumb={['Sites', site, siteNav.find(n=>n.id===screen).label]} nav={siteNav} active={screen} onNav={onSiteNav} search={false}/>;
+    body = screen==='overview' ? <SiteOverviewScreen site={site}/> : screen==='charting' ? <ChartingScreen site={site}/> : screen==='string' ? <StringMonitoringScreen/> : <SiteMapScreen/>;
+    return <AppShell active="portfolio" activeSite={site} onNav={setScreen} onSite={onSite} top={top}>{body}</AppShell>;
+  }
+  if (screen==='dashboard') { body=<DashboardScreen/>; top=<TopNav title="Dashboard" search/>; }
+  else if (screen==='alerts') { body=<AlertsScreen/>; top=<TopNav nav={[{id:'so',label:'Site Overview',icon:'layout-grid'},{id:'dev',label:'Devices',icon:'server'},{id:'al',label:'Alerts',icon:'bell'},{id:'ch',label:'Charting',icon:'bar-chart-3'}]} active="al" search={false}/>; }
+  else if (screen==='portfolio') { body=<PortfolioScreen/>; top=<TopNav title="Portfolio" search/>; }
+  else if (screen==='api') { body=<ApiAccessScreen/>; top=<TopNav title="API Access" search/>; }
+  else if (screen==='status') { body=<PlatformStatusScreen/>; top=<TopNav title="Platform Status" search/>; }
+  else if (screen==='config') { body=<ReportsScreen onOpen={setScreen}/>; top=<TopNav title="Configuration" search/>; }
+  else if (screen==='config-site') { body=<SiteReport/>; top=<TopNav breadcrumb={['Configuration','Site Report']} onBreadcrumb={()=>setScreen('config')} search={false}/>; }
+  else if (screen==='config-portfolio') { body=<PortfolioReport/>; top=<TopNav breadcrumb={['Configuration','Portfolio Report']} onBreadcrumb={()=>setScreen('config')} search={false}/>; }
+  else { body=<Placeholder id={screen}/>; top=<TopNav title={TITLES[screen]||''} search/>; }
+  return <AppShell active={screen==='status'?'':(screen.startsWith('config')?'config':screen)} activeSite={site} onNav={setScreen} onSite={onSite} top={top}>{body}</AppShell>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
